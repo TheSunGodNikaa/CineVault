@@ -1,4 +1,6 @@
-/* LiquidStream — movie catalog powered by the open Cinemeta API (Stremio ecosystem) */
+/* CineVault — movie catalog powered by the open Cinemeta API (Stremio ecosystem).
+   Glass surfaces carry data-glass attributes; the LiquiGlass kernel in glass.js
+   builds their four-layer anatomy (see styles.css for the material model). */
 'use strict';
 
 const BASE = 'https://v3-cinemeta.strem.io';
@@ -6,20 +8,21 @@ const YEAR = new Date().getFullYear();
 const el = (id) => document.getElementById(id);
 const dlg = el('detail');
 const sheetBody = el('sheet-body');
+const sheetScroller = () => el('sheet').querySelector('.lq-content') || el('sheet');
 
 const GENRES = ['Action', 'Adventure', 'Animation', 'Biography', 'Comedy', 'Crime', 'Documentary',
   'Drama', 'Family', 'Fantasy', 'History', 'Horror', 'Mystery', 'Romance', 'Sci-Fi', 'Sport',
   'Thriller', 'War', 'Western'];
 
 const PROVIDERS = [
-  { name: 'Netflix', color: '#e50914', url: (q) => `https://www.netflix.com/search?q=${encodeURIComponent(q)}` },
-  { name: 'Prime Video', color: '#00a8e1', url: (q) => `https://www.primevideo.com/search?phrase=${encodeURIComponent(q)}` },
-  { name: 'Disney+', color: '#0063e5', url: (q) => `https://www.disneyplus.com/search?q=${encodeURIComponent(q)}` },
-  { name: 'Max', color: '#6b46ff', url: (q) => `https://play.max.com/search?q=${encodeURIComponent(q)}` },
-  { name: 'Hulu', color: '#1ce783', url: (q) => `https://www.hulu.com/search?q=${encodeURIComponent(q)}` },
-  { name: 'Apple TV', color: '#d6d6d6', url: (q) => `https://tv.apple.com/us/search?term=${encodeURIComponent(q)}` },
-  { name: 'Paramount+', color: '#0064ff', url: (q) => `https://www.paramountplus.com/search/?q=${encodeURIComponent(q)}` },
-  { name: 'Tubi', color: '#fa4616', url: (q) => `https://tubitv.com/search/${encodeURIComponent(q)}` },
+  { name: 'Netflix', color: '#e50914', slug: 'netflix', url: (q) => `https://www.netflix.com/search?q=${encodeURIComponent(q)}` },
+  { name: 'Prime Video', color: '#00a8e1', slug: 'primevideo', url: (q) => `https://www.primevideo.com/search?phrase=${encodeURIComponent(q)}` },
+  { name: 'Disney+', color: '#3e8bff', slug: 'disneyplus', url: (q) => `https://www.disneyplus.com/search?q=${encodeURIComponent(q)}` },
+  { name: 'Max', color: '#8a7dff', slug: 'max', url: (q) => `https://play.max.com/search?q=${encodeURIComponent(q)}` },
+  { name: 'Hulu', color: '#1ce783', slug: 'hulu', url: (q) => `https://www.hulu.com/search?q=${encodeURIComponent(q)}` },
+  { name: 'Apple TV', color: '#e8e8ed', slug: 'appletv', url: (q) => `https://tv.apple.com/us/search?term=${encodeURIComponent(q)}` },
+  { name: 'Paramount+', color: '#3b8bff', slug: 'paramountplus', url: (q) => `https://www.paramountplus.com/search/?q=${encodeURIComponent(q)}` },
+  { name: 'Tubi', color: '#fa4616', slug: 'tubi', url: (q) => `https://tubitv.com/search/${encodeURIComponent(q)}` },
 ];
 
 const state = {
@@ -140,7 +143,7 @@ const emptyState = (term) => `<div class="empty-state">${ICON.film}
   <p>No movies found for “${esc(term)}”.<br>Try a different title or genre.</p></div>`;
 
 const errorBlock = (msg = 'Something went wrong loading movies.') =>
-  `<div class="error-state"><p>${msg}</p><button class="btn btn-ghost" data-retry>Try again</button></div>`;
+  `<div class="error-state"><p>${msg}</p><button class="btn btn-wash" data-retry>Try again</button></div>`;
 
 /* ---------- hero ---------- */
 async function loadHero() {
@@ -167,10 +170,10 @@ function renderHero(m) {
   const bg = up(m.background, 'large');
   const logo = up(m.logo, 'medium');
   el('hero').innerHTML = `
-    <div class="hero-bg" style="background-image:url('${esc(bg)}')"></div>
+    <div class="hero-bg" data-backdrop-image style="background-image:url('${esc(bg)}')"></div>
     <div class="hero-vignette"></div>
     <div class="container hero-inner">
-      <div class="hero-panel glass liquid edge">
+      <div class="hero-panel lq" data-glass data-radius="24" data-bezel="26" data-refraction="40" data-frost="0.45" data-blur="6" data-finish="prism" data-copy>
         <div class="hero-kicker"><span class="kicker-dot"></span>Featured today</div>
         ${logo
           ? `<img class="hero-logo" src="${esc(logo)}" alt="${esc(m.name)}" onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
@@ -184,8 +187,8 @@ function renderHero(m) {
         </div>
         <p class="hero-desc">${esc(m.description)}</p>
         <div class="hero-actions">
-          <button class="btn btn-primary" data-id="${esc(m.id)}">${ICON.info} More info</button>
-          ${yt ? `<button class="btn btn-ghost" data-trailer="${esc(yt)}">${ICON.play} Trailer</button>` : ''}
+          <button class="btn btn-accent" data-id="${esc(m.id)}">${ICON.info} More info</button>
+          ${yt ? `<button class="btn btn-wash" data-trailer="${esc(yt)}">${ICON.play} Trailer</button>` : ''}
         </div>
       </div>
     </div>`;
@@ -335,13 +338,32 @@ async function loadMore() {
 }
 
 /* ---------- detail sheet ---------- */
+
+/* Animated close: native dialog dismissal is instant, so play the exit
+   first (transform only — see styles.css) and close when it ends. */
+function closeDetail() {
+  if (!dlg.open || dlg.classList.contains('closing')) return;
+  const sheet = el('sheet');
+  let timer = 0;
+  const finish = () => {
+    clearTimeout(timer);
+    sheet.removeEventListener('animationend', onEnd);
+    dlg.classList.remove('closing');
+    dlg.close();
+  };
+  const onEnd = (e) => { if (e.target === sheet) finish(); };
+  sheet.addEventListener('animationend', onEnd);
+  timer = setTimeout(finish, 420); /* safety if the event never fires */
+  dlg.classList.add('closing');
+}
+
 async function openDetail(id) {
   if (!id || dlg.open) return;
   const cached = state.cache[id] || null;
   sheetBody.innerHTML = `<div class="sheet-loading"><span class="spinner"></span><p>Loading details…</p></div>`;
   dlg.showModal();
   document.body.classList.add('lock');
-  el('sheet').scrollTop = 0;
+  sheetScroller().scrollTop = 0;
 
   let m = null;
   try { m = await getMeta(id); } catch { /* fall back to catalog data */ }
@@ -353,7 +375,7 @@ async function openDetail(id) {
   }
   cacheList([m]);
   renderSheet(m);
-  el('sheet').scrollTop = 0;
+  sheetScroller().scrollTop = 0;
 }
 
 function renderSheet(m) {
@@ -389,8 +411,8 @@ function renderSheet(m) {
         ${facts.length ? `<dl class="facts">${facts.map(([k, v]) =>
           `<div class="fact"><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : ''}
         <div class="sheet-actions">
-          ${yt ? `<button class="btn btn-primary" data-trailer="${esc(yt)}">${ICON.play} Watch trailer</button>` : ''}
-          ${m.imdb_id ? `<a class="btn btn-ghost" href="https://www.imdb.com/title/${esc(m.imdb_id)}/" target="_blank" rel="noopener">IMDb page ${ICON.ext}</a>` : ''}
+          ${yt ? `<button class="btn btn-accent" data-trailer="${esc(yt)}">${ICON.play} Watch trailer</button>` : ''}
+          ${m.imdb_id ? `<a class="btn btn-wash" href="https://www.imdb.com/title/${esc(m.imdb_id)}/" target="_blank" rel="noopener">IMDb page ${ICON.ext}</a>` : ''}
         </div>
       </div>
     </div>
@@ -403,7 +425,9 @@ function watchHTML(m) {
   const tmdb = m.moviedb_id
     ? `https://www.themoviedb.org/movie/${encodeURIComponent(m.moviedb_id)}/watch?locale=US` : '';
   const providers = PROVIDERS.map((p) => `<a class="provider" href="${p.url(title)}" target="_blank" rel="noopener" title="Search ${p.name} for this movie">
-    <span class="provider-dot" style="--c:${p.color}"></span>${p.name}</a>`).join('');
+    <span class="provider-dot" style="--c:${p.color}" hidden></span>
+    <img class="provider-logo" src="https://cdn.simpleicons.org/${p.slug}/${p.color.slice(1)}" alt="" width="18" height="18" loading="lazy" decoding="async" onerror="this.previousElementSibling.hidden = false; this.remove()">
+    <span>${p.name}</span></a>`).join('');
 
   return `<section class="sheet-watch">
     <div class="watch-panel">
@@ -411,8 +435,8 @@ function watchHTML(m) {
       <p class="watch-sub">US streaming links — each opens that service's search</p>
       <div class="providers">${providers}</div>
       <div class="watch-cta">
-        <a class="btn btn-primary" href="${justwatch}" target="_blank" rel="noopener">Check availability on JustWatch ${ICON.ext}</a>
-        ${tmdb ? `<a class="btn btn-ghost" href="${tmdb}" target="_blank" rel="noopener">TMDB watch page ${ICON.ext}</a>` : ''}
+        <a class="btn btn-accent" href="${justwatch}" target="_blank" rel="noopener">Check availability on JustWatch ${ICON.ext}</a>
+        ${tmdb ? `<a class="btn btn-wash" href="${tmdb}" target="_blank" rel="noopener">TMDB watch page ${ICON.ext}</a>` : ''}
       </div>
     </div>
   </section>`;
@@ -507,8 +531,9 @@ function init() {
   wireEvents();
 
   el('load-more').addEventListener('click', loadMore);
-  el('sheet-close').addEventListener('click', () => dlg.close());
-  dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+  el('sheet-close').addEventListener('click', closeDetail);
+  dlg.addEventListener('click', (e) => { if (e.target === dlg) closeDetail(); });
+  dlg.addEventListener('cancel', (e) => { e.preventDefault(); closeDetail(); });
   dlg.addEventListener('close', () => document.body.classList.remove('lock'));
 
   loadHero();

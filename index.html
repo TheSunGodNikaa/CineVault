@@ -1,59 +1,61 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Cinevault — Movies, IMDb ratings & where to watch</title>
-<meta name="description" content="Browse real movies with original IMDb scores, cast and trailers, then jump straight to where each film is streaming. A modern liquid glass movie catalog.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2308080b'/%3E%3Cpath d='M12.5 9.5v13l11-6.5z' fill='%23fff'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=2">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Cinevault — Movies, IMDb ratings & where to watch</title>
+  <meta name="description" content="Browse real movies with original IMDb scores, cast and trailers, then jump straight to where each film is streaming. A liquid glass movie catalog.">
+  <meta name="theme-color" content="#07070a">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2307070a'/%3E%3Cpath d='M12.5 9.5v13l11-6.5z' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://cdn.simpleicons.org">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..800&family=Sora:wght@600..800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=4">
 </head>
 <body>
 
-<!-- SVG defs: liquid glass displacement filter -->
-<svg class="svg-defs" aria-hidden="true" focusable="false">
-  <defs>
-    <filter id="liquid-glass" x="-25%" y="-25%" width="150%" height="150%" color-interpolation-filters="sRGB">
-      <feTurbulence type="fractalNoise" baseFrequency="0.009 0.009" numOctaves="2" seed="11" result="noise"/>
-      <feGaussianBlur in="noise" stdDeviation="1.4" result="soft"/>
-      <feDisplacementMap in="SourceGraphic" in2="soft" scale="24" xChannelSelector="R" yChannelSelector="G"/>
-    </filter>
-  </defs>
-</svg>
+<a class="skip-link" href="#main">Skip to content</a>
 
-<nav class="nav">
-  <div class="nav-inner">
-    <a class="logo" href="#" data-nav="home" aria-label="Cinevault home">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <circle cx="12" cy="12" r="9.6"/>
-        <path d="M14.31 8l5.74 9.94M9.69 8h11.48M7.38 12l5.74-9.94M9.69 16L3.95 6.06M14.31 16H2.83M16.62 12l-5.74 9.94"/>
-      </svg>
-      <span>Cinevault</span>
-    </a>
+<!-- Floating glass capsule — a surface the page is acted through -->
+<nav class="nav" aria-label="Primary">
+  <div class="nav-shell">
+    <div class="nav-capsule lq" data-glass data-radius="999" data-bezel="24" data-refraction="56" data-frost="0.45" data-blur="3">
+      <div class="nav-inner">
+        <a class="logo" href="#" data-nav="home" aria-label="Cinevault home">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9.6"/>
+            <path d="M14.31 8l5.74 9.94M9.69 8h11.48M7.38 12l5.74-9.94M9.69 16L3.95 6.06M14.31 16H2.83M16.62 12l-5.74 9.94"/>
+          </svg>
+          <span>Cinevault</span>
+        </a>
 
-    <div class="nav-links">
-      <a href="#" data-nav="home">Home</a>
-      <a href="#" data-nav="popular">Popular</a>
-      <a href="#" data-nav="top-rated">Top rated</a>
+        <div class="nav-links">
+          <a href="#" data-nav="home">Home</a>
+          <a href="#" data-nav="popular">Popular</a>
+          <a href="#" data-nav="top-rated">Top rated</a>
+          <a href="#" data-nav="new">New</a>
+        </div>
+
+        <label class="search" for="search">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
+          <input id="search" type="search" placeholder="Search movies" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search" aria-label="Search movies">
+          <kbd>Ctrl K</kbd>
+        </label>
+      </div>
     </div>
-
-    <label class="search" for="search">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
-      <input id="search" type="search" placeholder="Search movies" autocomplete="off" spellcheck="false" aria-label="Search movies">
-      <kbd>Ctrl K</kbd>
-    </label>
   </div>
 </nav>
 
-<main>
-  <section class="hero" id="hero" aria-label="Featured movie"></section>
+<main id="main">
+  <section class="hero" id="hero" data-backdrop aria-label="Featured movie"></section>
 
   <section class="genres" id="genres" aria-label="Filter by genre">
     <div class="container">
-      <div class="genre-scroll" id="genre-scroll"></div>
+      <div class="genre-dock lq lq-fit" data-glass data-radius="999" data-bezel="18" data-refraction="44" data-frost="0.4" data-blur="3">
+        <div class="genre-scroll" id="genre-scroll"></div>
+      </div>
     </div>
   </section>
 
@@ -67,7 +69,7 @@
       </div>
       <div class="grid" id="results-grid"></div>
       <div class="load-wrap">
-        <button class="btn btn-ghost" id="load-more" hidden>Load more</button>
+        <button class="btn btn-wash" id="load-more" hidden>Load more</button>
       </div>
     </div>
   </section>
@@ -86,15 +88,19 @@
   </div>
 </footer>
 
+<!-- Detail sheet: one glass surface; the dismiss stays flat, per the material -->
 <dialog id="detail" aria-label="Movie details">
   <button class="sheet-close" id="sheet-close" aria-label="Close details">
     <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
   </button>
-  <div class="sheet glass liquid" id="sheet">
+  <div class="sheet lq" id="sheet" data-glass data-radius="26" data-bezel="22" data-refraction="40" data-frost="0.66" data-blur="8" data-frost-only>
     <div id="sheet-body"></div>
   </div>
 </dialog>
 
-<script src="app.js?v=2"></script>
+<noscript><p class="noscript">Cinevault needs JavaScript to browse the live catalog.</p></noscript>
+
+<script src="glass.js?v=4"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>
